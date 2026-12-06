@@ -1,0 +1,208 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ============================================================
+// CNS251 - Midterm Individual Programming Project
+// Bookshop Purchase Checker (JavaScript)
+// ============================================================
+//
+// SCENARIO:
+// A college bookshop wants a program to calculate students' purchases
+// and identify which purchases qualify for a discount.
+//
+// ============================================================
+// STEP 1: Create an array of purchase amounts (at least 6)
+// ============================================================
+// The assignment requires test values: 0, 10, 13, 20, 40, 41, 50
+// NOTE: We place 0 LAST so the break (Step 6) stops the loop only
+// AFTER all other purchases have been processed.
+
+const purchases = [10, 13, 20, 40, 41, 50, 0];
+
+// ============================================================
+// STEP 2: Set up variables to track results
+// ============================================================
+// We need arrays and counters to store results as we loop.
+
+const payableAmounts = [];  // new array: stores final payable amount for each valid purchase
+
+let validCount    = 0;  // count of valid purchases
+let invalidCount  = 0;  // count of invalid purchases
+let totalBefore   = 0;  // total of all valid purchases BEFORE discount
+let totalDiscount = 0;  // total discount given across all valid purchases
+let totalPayable  = 0;  // total amount payable after discounts
+
+// ============================================================
+// STEP 3: Write a VALUE-RETURNING FUNCTION
+// ============================================================
+// This function receives a purchase amount and RETURNS the discount amount.
+// We call this function inside the loop — we do NOT calculate the discount
+// separately inside the loop.
+//
+// DISCOUNT RULES (nested / multiple selection):
+//   (a) amount >= $20  → 10% discount
+//   (b) amount >= $10  → 5%  discount
+//   (c) otherwise       → no discount
+//   EXCEPTION: amount > $40 → NO discount (even if it meets a threshold)
+//
+// So the logic is:
+//   - If amount > 40: return 0  (exception — no discount)
+//   - Else if amount >= 20: return amount * 0.10  (10%)
+//   - Else if amount >= 10: return amount * 0.05  (5%)
+//   - Else: return 0  (no discount)
+
+function calculateDiscount(amount) {
+    // EXCEPTION: purchases above $40 are not eligible for any discount
+    if (amount > 40) {
+        return 0;
+    }
+    // Rule (a): 10% discount when amount is at least $20
+    if (amount >= 20) {
+        return amount * 0.10;
+    }
+    // Rule (b): 5% discount when amount is at least $10
+    if (amount >= 10) {
+        return amount * 0.05;
+    }
+    // Rule (c): otherwise, no discount
+    return 0;
+}
+
+// ============================================================
+// STEP 4: Loop through every purchase and process it
+// ============================================================
+// This loop demonstrates: repetition, selection (if/else),
+// logical operators (&&), and the control-flow challenge (break/continue).
+
+console.log("=== Bookshop Purchase Checker ===\n");
+
+for (let i = 0; i < purchases.length; i++) {
+    let amount = purchases[i];
+
+    // -----------------------------------------------------------
+    // STEP 6a: CONTROL-FLOW CHALLENGE — break on exactly 0
+    // -----------------------------------------------------------
+    // If amount is exactly 0, STOP the entire loop.
+    // This is checked FIRST so nothing after 0 gets processed.
+    // We placed 0 at the end of the array so all other values
+    // are processed before the loop stops.
+    if (amount === 0) {
+        console.log("Purchase $" + amount + ": Amount is 0 — stopping all further processing (break).");
+        break;
+    }
+
+    // -----------------------------------------------------------
+    // STEP 6b: CONTROL-FLOW CHALLENGE — continue on exactly 13
+    // -----------------------------------------------------------
+    // If amount is exactly 13, SKIP this purchase (continue).
+    // It is not counted as valid or invalid — it is held for review.
+    if (amount === 13) {
+        console.log("Purchase $" + amount + ": Purchase held for manual review (continue).");
+        continue;
+    }
+
+    // -----------------------------------------------------------
+    // STEP 2 (inside loop): VALIDATE the purchase
+    // -----------------------------------------------------------
+    // A purchase is VALID only when: amount > 0 AND amount <= 50
+    // This is a compound condition using the logical operator &&.
+    //
+    // (Equivalent with || and ! would be: !(amount <= 0 || amount > 50))
+    // Both mean the same thing.
+
+    if (amount > 0 && amount <= 50) {
+        // --- VALID PURCHASE ---
+        // Call the function to get the discount (Step 4 requirement)
+        let discount = calculateDiscount(amount);
+
+        // Calculate the final payable amount
+        let payable = amount - discount;
+
+        // Store the payable amount in the results array (Step 5)
+        payableAmounts.push(payable);
+
+        // Update all totals
+        totalBefore   += amount;
+        totalDiscount += discount;
+        totalPayable  += payable;
+        validCount++;
+
+        // Display the result for this purchase
+        console.log("Purchase $" + amount + ": Valid | Discount: $" + discount.toFixed(2) + " | Payable: $" + payable.toFixed(2));
+
+    } else {
+        // --- INVALID PURCHASE ---
+        // Display "Invalid purchase" and do NOT include it in any totals
+        console.log("Purchase $" + amount + ": Invalid purchase");
+        invalidCount++;
+    }
+}
+
+// ============================================================
+// STEP 5: Display the SUMMARY
+// ============================================================
+// Show: valid count, invalid count, total before discounts,
+//       total discount, and total payable.
+// Also display the array of payable amounts.
+
+console.log("\n=== Summary ===");
+console.log("Valid purchases:     " + validCount);
+console.log("Invalid purchases:   " + invalidCount);
+console.log("Total before discounts: $" + totalBefore.toFixed(2));
+console.log("Total discount given:   $" + totalDiscount.toFixed(2));
+console.log("Total amount payable:   $" + totalPayable.toFixed(2));
+console.log("Payable amounts array:  " + payableAmounts.map(function(a) { return "$" + a.toFixed(2); }).join(", "));
+
+// ============================================================
+// END OF PROGRAM
+// ============================================================
+// REQUIREMENTS CHECKLIST:
+//   ✅ Array (purchases + payableAmounts) ............... Task 1 & 5
+//   ✅ Loop (for) ....................................... Task 1
+//   ✅ Selection (if / else if / else) ................... Task 2 & 3
+//   ✅ Logical operators (&& in validation) .............. Task 2
+//   ✅ Function (calculateDiscount) ..................... Task 4
+//   ✅ Nested/multiple selection (discount rules) ........ Task 3
+//   ✅ Exception: > $40 = no discount ................... Task 3
+//   ✅ break on exactly 0 .............................. Task 6
+//   ✅ continue on exactly 13 ........................... Task 6
+//   ✅ Summary with all totals .......................... Task 5
+//   ✅ Test values: 0, 10, 13, 20, 40, 41, 50 ........... Instructions
+
+
+
+
+</script>
+</body>
+</html>
